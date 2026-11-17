@@ -92,6 +92,13 @@ Describe 'config templates' {
         $conf | Should Match 'LoadModule php_module "C:/VF/php/php8apache2_4\.dll"'
         $conf | Should Not Match '__'
     }
+    It 'loads the PHP folder DLLs that sodium and sqlite need before the PHP module (no PHP on PATH at the customer)' {
+        $out = Join-Path $TestDrive 'httpd-dll.conf'
+        Write-HttpdConf -Template (Join-Path $PSScriptRoot '..\templates\httpd.conf') -Out $out -ServerRoot 'C:\VF\apache\Apache24' -AppPublic 'C:\VF\app\public' -PhpDir 'C:\VF\php' -Port 8080
+        $conf = Get-Content $out -Raw
+        $conf | Should Match '(?s)LoadFile "C:/VF/php/libsodium\.dll".*LoadModule php_module'
+        $conf | Should Match '(?s)LoadFile "C:/VF/php/libsqlite3\.dll".*LoadModule php_module'
+    }
     It 'writes php.ini with an absolute extension_dir' {
         $out = Join-Path $TestDrive 'php.ini'
         Write-PhpIni -Template (Join-Path $PSScriptRoot '..\templates\php.ini') -Out $out -PhpDir 'C:\VF\php'
