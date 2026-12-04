@@ -1,0 +1,8 @@
+node_modules/
+run/
+pdf/
+env.json
+apache.pid
+e2e-license.lic
+e2e-result.json
+e2e-fail/

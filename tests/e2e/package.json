@@ -1,0 +1,8 @@
+﻿{
+  "name": "verifikasi-faktur-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Uji ujung-ke-ujung di server mirip komputer master MGI (Apache + PHP dari stage installer).",
+  "scripts": { "pdf": "node make-pdfs.mjs && node make-dotted-pdf.mjs", "test": "node e2e.mjs" },
+  "dependencies": { "playwright-core": "1.48.2" }
+}
