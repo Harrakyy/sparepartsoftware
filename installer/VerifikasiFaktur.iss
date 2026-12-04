@@ -69,7 +69,11 @@ Source: "{#StageDir}\build.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 Filename: "{win}\notepad.exe"; Parameters: """{app}\INFO-PEMASANGAN.txt"""; Description: "Buka info pemasangan (alamat dan kode pemasangan)"; Flags: postinstall skipifsilent nowait; Check: IsMaster and SetupSucceeded
-Filename: "{code:GetActivationUrl}"; Description: "Buka halaman aktivasi lisensi"; Flags: postinstall skipifsilent shellexec nowait; Check: IsMaster and SetupSucceeded
+; Alamat utama (bukan /aktivasi): aplikasi sendiri mengarahkan ke aktivasi hanya bila belum berlisensi.
+; Membuka /aktivasi langsung menampilkan formulir walau lisensi masih aktif, dan membuat klien mengira lisensinya hilang.
+; Dibuka di Edge mode aplikasi seperti ikon desktop; bila Edge tak ada, pakai browser bawaan.
+Filename: "{code:EdgePath}"; Parameters: "--app={code:GetAppUrl}"; Description: "Buka aplikasi Verifikasi Faktur"; Flags: postinstall skipifsilent nowait; Check: IsMaster and SetupSucceeded and HasEdge
+Filename: "{code:GetAppUrl}"; Description: "Buka aplikasi Verifikasi Faktur"; Flags: postinstall skipifsilent shellexec nowait; Check: IsMaster and SetupSucceeded and (not HasEdge)
 
 [UninstallRun]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\uninstall.ps1"" -InstallDir ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "VerifikasiFakturUninstall"
@@ -168,13 +172,23 @@ begin
   if LoadStringFromFile(Path, S) then Result := Trim(String(S)) else Result := '';
 end;
 
-function GetActivationUrl(Param: String): String;
-var
-  Url: String;
+function GetAppUrl(Param: String): String;
 begin
-  Url := ReadText(InstallDir + '\data\local-url.txt');
-  if Url = '' then Url := 'http://localhost';
-  Result := Url + '/aktivasi';
+  Result := ReadText(InstallDir + '\data\local-url.txt');
+  if Result = '' then Result := 'http://localhost';
+end;
+
+function EdgePath(Param: String): String;
+begin
+  Result := ExpandConstant('{commonpf32}\Microsoft\Edge\Application\msedge.exe');
+  if not FileExists(Result) and IsWin64 then
+    Result := ExpandConstant('{commonpf64}\Microsoft\Edge\Application\msedge.exe');
+  if not FileExists(Result) then Result := '';
+end;
+
+function HasEdge: Boolean;
+begin
+  Result := EdgePath('') <> '';
 end;
 
 { ---------- pemeriksaan komputer ---------- }

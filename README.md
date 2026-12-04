@@ -43,7 +43,10 @@ pada `vc_redist.x64.exe`).
   **Backup file ini ke tempat aman** (flashdisk pribadi / password manager). Hilang = tidak bisa membuat
   lisensi baru untuk komputer yang sudah terpasang.
 - Membuat lisensi untuk komputer master pelanggan:
-  1. Setelah Setup, halaman `/aktivasi` di komputer master menampilkan **ID komputer**.
+  1. Setelah Setup, buka aplikasi (tombol **Buka aplikasi Verifikasi Faktur** di akhir pemasangan atau ikon
+     desktop). Bila belum berlisensi, aplikasi menampilkan halaman `/aktivasi` dengan **ID komputer**.
+     Bila lisensi masih aktif (mis. setelah update), langsung ke halaman masuk; halaman `/aktivasi` pun
+     menulis "Lisensi komputer ini sudah aktif".
   2. Di laptop Ashira, klik dua kali **`sparepart\tools\Buat Lisensi.bat`** → isi ID + "Untuk" → file
      `lisensi <untuk>.lic` terunduh (berlaku selamanya; riwayat di `storage\app\keys\riwayat-lisensi.csv`).
      Cadangan lewat perintah: `php artisan license:buat <ID> --untuk="PT ..."`.
